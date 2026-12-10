@@ -1,0 +1,80 @@
+GeoServer Migration Manager (gsmm)
+Copyright (c) 2026 RobMacStudio. Wszelkie prawa zastrzeżone / All rights reserved.
+
+====================================================================================================
+LICENCJA NA UŻYWANIE PROGRAMU (wersja polska)
+====================================================================================================
+
+1. Program GeoServer Migration Manager („Program”) — pliki instalacyjne i dokumentacja
+   udostępnione w repozytorium https://github.com/RobMacStudio/GeoServer-Migration-Manager — jest
+   udostępniany bezpłatnie. Kod źródłowy Programu nie jest publiczny.
+
+2. Wolno:
+   a) instalować i używać Programu bez opłat, na dowolnej liczbie komputerów, w celach prywatnych
+      i zawodowych, także w firmach i instytucjach publicznych;
+   b) kopiować i przekazywać innym osobom niezmienione pliki Programu (np. instalator),
+      wraz z tym plikiem licencji, bez pobierania za to opłat.
+
+3. Nie wolno:
+   a) modyfikować Programu, dekompilować go, dezasemblować ani w inny sposób odtwarzać jego kodu
+      źródłowego — z wyjątkiem przypadków, w których zezwalają na to bezwzględnie obowiązujące przepisy;
+   b) sprzedawać Programu, wynajmować go ani rozpowszechniać odpłatnie, także jako części innego produktu;
+   c) usuwać ani zmieniać informacji o prawach autorskich i licencjach.
+
+4. Program zawiera oprogramowanie innych autorów (m.in. Python, Textual, Rich, Typer, pydantic, httpx,
+   Pillow, PyYAML, keyring, certifi) rozpowszechniane na ich własnych licencjach — ich pełne teksty są
+   w pliku THIRD-PARTY-LICENSES.txt w katalogu programu. Postanowienia tej licencji nie ograniczają praw
+   wynikających z tamtych licencji.
+
+5. BRAK GWARANCJI. Program jest dostarczany „TAKI, JAKI JEST”, bez jakichkolwiek gwarancji, wyraźnych
+   ani dorozumianych, w tym gwarancji przydatności do określonego celu. Program służy do migracji danych
+   i konfiguracji serwerów — przed użyciem na systemach produkcyjnych wykonaj kopie zapasowe i sprawdź
+   wyniki na danych testowych.
+
+6. OGRANICZENIE ODPOWIEDZIALNOŚCI. W najszerszym zakresie dopuszczalnym przez prawo autor nie odpowiada
+   za jakiekolwiek szkody wynikłe z używania Programu lub niemożności jego używania, w tym za utratę
+   danych, przerwy w działaniu usług i utracone korzyści.
+
+7. Licencja wygasa automatycznie w razie naruszenia jej postanowień. Autor może udostępniać kolejne
+   wersje Programu na innych warunkach; wersji już pobranych dotyczy licencja do nich dołączona.
+
+8. W sprawach nieuregulowanych stosuje się prawo polskie.
+
+====================================================================================================
+SOFTWARE LICENSE (English version)
+====================================================================================================
+
+1. GeoServer Migration Manager (the "Software") — installers and documentation published
+   at https://github.com/RobMacStudio/GeoServer-Migration-Manager — is provided free of charge.
+   The source code of the Software is not public.
+
+2. You may:
+   a) install and use the Software free of charge on any number of computers, for private and professional
+      purposes, including in companies and public institutions;
+   b) copy and pass on unmodified files of the Software (e.g. the installer), together with this
+      license file, without charging any fee.
+
+3. You may not:
+   a) modify, decompile, disassemble or otherwise reverse engineer the Software, except where such
+      restriction is prohibited by applicable law;
+   b) sell, rent or otherwise distribute the Software for a fee, including as part of another product;
+   c) remove or alter copyright and license notices.
+
+4. The Software includes third-party software (among others Python, Textual, Rich, Typer, pydantic, httpx,
+   Pillow, PyYAML, keyring, certifi) distributed under their own licenses — their full texts are in
+   THIRD-PARTY-LICENSES.txt in the program directory. Nothing in this license limits your rights under
+   those licenses.
+
+5. NO WARRANTY. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+   INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+   The Software migrates server data and configuration — back up your systems and verify the results on
+   test data before using it in production.
+
+6. LIMITATION OF LIABILITY. TO THE MAXIMUM EXTENT PERMITTED BY LAW, IN NO EVENT SHALL THE AUTHOR BE LIABLE
+   FOR ANY DAMAGES ARISING FROM THE USE OF OR INABILITY TO USE THE SOFTWARE, INCLUDING LOSS OF DATA,
+   SERVICE INTERRUPTION OR LOSS OF PROFITS.
+
+7. This license terminates automatically if you breach any of its terms. The author may release future
+   versions under different terms; each downloaded version is governed by the license included with it.
+
+8. This license is governed by Polish law. In case of discrepancies, the Polish version prevails.

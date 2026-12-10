@@ -1,0 +1,58 @@
+# Przykładowa konfiguracja projektu „Migracja GIS produkcja 2026”.
+# Skopiuj sekcję `sources` do project.yaml swojego projektu (gsmm open → klawisz e)
+# i dopasuj hosty/użytkownika do swojego ~/.ssh/config.
+schema_version: 1
+name: Migracja GIS produkcja 2026
+description: 4 stare GeoServery (2.5.5.1 – 2.26.0) → GeoServer 3.1 + PostGIS + COG
+
+sources:
+  - id: gs-docker
+    host: gs-docker
+    privilege: sudo                 # wolumen Dockera wymaga roota
+    # sudo_password: keyring:gsmm/sudo-gs-docker   # tylko gdy sudo pyta o hasło
+    docker: { container: geoserver }  # nazwa kontenera — sprawdź: docker ps
+    geoserver_version: "2.26.0"
+    config_dir: auto                # z docker inspect (GEOSERVER_DATA_DIR + wolumen)
+    data_roots: [/data1/data]
+    exclude: [cache, cache_old, gwc, lost+found, .Trash-*]
+
+  - id: gs-web
+    host: gs-web
+    privilege: sudo
+    geoserver_version: "2.24.1"
+    config_dir: auto                # wykrywany z procesu Java / global.xml
+    data_roots: [/var/www/geoserverData/data]
+    exclude: [cache, cache_old, lost+found, .Trash-*]
+
+  - id: gs-portal
+    host: gs-portal
+    privilege: sudo
+    geoserver_version: "2.17.0"
+    config_dir: auto
+    data_roots: [/data/geoserverData/data]
+    exclude: [cache, cache_old, lost+found, .Trash-*]
+
+  - id: gs-stary
+    host: gs-stary
+    privilege: sudo
+    geoserver_version: "2.5.5.1"
+    config_dir: auto
+    data_roots: [/data]
+    exclude: [cache, cache_old, big, lost+found, .Trash-*]   # big — nie są to dane GeoServera
+    # jeśli cache i cache_old to katalogi cache GWC (blobstore), pomiar `gsmm cache` je obejmie:
+    gwc_dirs: [/data/cache, /data/cache_old]
+
+target:
+  domain: null                      # jeszcze nie ustalona
+  technical_url: null
+  aliases:
+    - { host: mapy.example.com }
+    - { host: mapy2.example.com }
+    - { host: mapy3.example.com }
+    - { host: mapy4.example.com }
+  geoserver: { version: "3.1", instances: 1, admin: null }
+
+security:
+  inventory: always
+  migrate: false
+  password_strategy: reset
