@@ -5,6 +5,10 @@ inwentaryzację, decyzje i przeniesienie danych, po przełączenie DNS. Każdy k
 w dwóch wariantach — w TUI (interfejs tekstowy, `gsmm`) i w CLI (polecenia `gsmm …`). Oba działają
 na tym samym projekcie i tej samej bazie stanu, więc można je dowolnie mieszać.
 
+Opis każdego pola formularza, kolumny tabel i liczb w etapach oraz poradniki „jak to zrobić” (klucz SSH,
+sudo, PostGIS, aliasy, przełączenie DNS…) są w aplikacji: **F1** w formularzu i w etapie, menu
+**Pomoc → Poradniki**, w wierszu poleceń `gsmm guide`, a w jednym pliku: [POMOC.md](POMOC.md).
+
 Spis treści
 
 1. [Pojęcia](#1-pojęcia)
@@ -122,7 +126,7 @@ gsmm --version
 
 ### Serwery
 
-- **źródła**: dostęp SSH kluczem; `sudo` (bez hasła albo z hasłem w keyring) tam, gdzie pliki
+- **źródła**: dostęp SSH kluczem (awaryjnie hasłem — niezalecane); `sudo` (bez hasła albo z hasłem w keyring) tam, gdzie pliki
   GeoServera nie są czytelne dla zwykłego użytkownika (wolumeny Dockera zawsze); narzędzia `find`, `tar`,
   `du`, `sha256sum` (wystarczy BusyBox);
 - **cel**: GeoServer z dostępem REST (konto administratora), PostGIS, katalog na rastry; do konwersji
@@ -131,9 +135,35 @@ gsmm --version
 
 ## 3. Przygotowanie dostępu do serwerów
 
-1. **Klucz SSH** — zaloguj się kluczem na każdy serwer (`ssh gs-stary` musi działać bez hasła).
+1. **Klucz SSH** (zalecane) — zaloguj się kluczem na każdy serwer (`ssh gs-stary` musi działać bez hasła).
    Narzędzie używa `ssh -o BatchMode=yes`, więc nie zapyta o hasło do konta. Działają wpisy
    z `~/.ssh/config` (Host, User, Port, ProxyJump) — w `project.yaml` wystarczy alias hosta.
+   Jeśli serwer na razie wpuszcza tylko hasłem, dodaj na nim swój klucz — hasło podajesz jeden raz:
+
+   ```powershell
+   # Windows (PowerShell); klucz tworzy się tylko raz — Enter przyjmuje domyślne miejsce
+   ssh-keygen -t ed25519
+   type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh UŻYTKOWNIK@SERWER "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+   ```
+
+   ```bash
+   # Linux
+   ssh-keygen -t ed25519
+   ssh-copy-id UŻYTKOWNIK@SERWER
+   ```
+
+   Klucz w innym miejscu: pole „Opcje ssh” źródła (`-i ~/.ssh/klucz`) albo wpis w `~/.ssh/config`.
+   Klucz chroniony hasłem (passphrase): dodaj go raz do agenta — `ssh-add` (Windows: usługa
+   „OpenSSH Authentication Agent” musi być uruchomiona). Pierwsze połączenie z nowym serwerem wykonaj
+   ręcznie w terminalu (`ssh UŻYTKOWNIK@SERWER`) i potwierdź klucz serwera (`yes`) — program nie
+   akceptuje nieznanych serwerów sam (chyba że w „Opcje ssh” dodasz
+   `-o StrictHostKeyChecking=accept-new` — zaufanie przy pierwszym połączeniu, potem kontrola jak zwykle).
+
+   **Hasło SSH (niezalecane)** — gdy klucza nie da się dodać na serwerze: pole „Hasło SSH” w formularzu
+   źródła albo celu (zapis w keyring systemu; w `project.yaml` tylko referencja `ssh_password`). Każda
+   operacja loguje się wtedy osobno — wolniej, a kilka błędnych haseł może zablokować adres (fail2ban);
+   test połączenia pokazuje ostrzeżenie. Wymaga klienta OpenSSH 8.4 lub nowszego — `gsmm doctor`
+   pokazuje wersję (Windows 11 i aktualne dystrybucje Linuksa go mają).
 2. **sudo** — sprawdź `ssh gs-stary sudo -n true`. Jeśli kończy się błędem „a password is required”:
    - albo skonfiguruj sudo bez hasła dla potrzebnych poleceń,
    - albo zapisz hasło w keyring: `gsmm secret set keyring:gsmm/sudo-gs-stary` i w źródle ustaw
@@ -146,6 +176,10 @@ gsmm --version
 
 > Sekrety nigdy nie trafiają do `project.yaml`, bazy, logów ani raportów. Wpisanie hasła wprost
 > w YAML jest błędem walidacji.
+>
+> W formularzach pola haseł są puste także wtedy, gdy hasło jest zapisane (stan pod polem: „ustawione”).
+> Puste pole — bez zmian; nowa wartość — zastępuje hasło; sam znak `-` — usuwa hasło z konfiguracji
+> (np. po przejściu z hasła SSH na klucz).
 
 ## 4. Projekt i plik project.yaml
 
@@ -672,8 +706,11 @@ W katalogu roboczym: `settings.json` (motyw kolorów, ostatnio otwarty projekt, 
 ## 10. Bezpieczeństwo i sekrety
 
 - Sekrety w `project.yaml` to wyłącznie referencje: `keyring:usluga/nazwa` (systemowy magazyn haseł)
-  albo `env:ZMIENNA`. `gsmm secret set <ref>` zapisuje wartość (wpisywaną bez echa),
-  `gsmm secret status <p>` pokazuje, które są ustawione.
+  albo `env:ZMIENNA`. `gsmm secret set <ref>` zapisuje wartość (wpisywaną bez echa, z potwierdzeniem;
+  w skrypcie jeden wiersz ze standardowego wejścia, np. z menedżera haseł:
+  `pass show geoserver/admin | gsmm secret set keyring:gsmm/target-admin`),
+  `gsmm secret status <p>` pokazuje, które są ustawione. Bez magazynu haseł systemu (serwer bez pulpitu)
+  `secret set` od razu to zgłasza — użyj wtedy `env:ZMIENNA`.
 - Rozwiązane wartości są maskowane (`***`) w logach, historii i komunikatach; hasło PostGIS trafia do
   `ogr2ogr` tylko przez zmienną `PGPASSWORD`, hasło sudo — przez stdin.
 - Pliki `security/` GeoServera (użytkownicy, hashe) są analizowane tylko w pamięci; zapisywany jest schemat
@@ -700,7 +737,9 @@ W katalogu roboczym: `settings.json` (motyw kolorów, ostatnio otwarty projekt, 
 | Windows: „System Windows ochronił ten komputer” | instalator bez podpisu cyfrowego — Więcej informacji → Uruchom mimo to |
 | Linux: „brak magazynu haseł systemu” (`gsmm doctor`) | serwer bez pulpitu nie ma keyring — w `project.yaml` użyj `env:ZMIENNA` i ustaw zmienne przed uruchomieniem; na pulpicie: `sudo apt install gnome-keyring` |
 | „lokalny GDAL … za stary” | Debian 12 / Ubuntu 22.04 mają GDAL < 3.7 — zainstaluj Docker (kontener GDAL) albo nowszy GDAL |
-| `Permission denied (publickey)` | brak klucza w agencie / na serwerze; sprawdź `ssh <host>` w terminalu |
+| `Permission denied (publickey…)` | serwer nie przyjął klucza — dodaj klucz na serwerze (rozdz. 3, „Klucz SSH”), wskaż go w „Opcje ssh” (`-i ~/.ssh/klucz`) albo `ssh-add`; sprawdź `ssh <host>` w terminalu |
+| „serwer nie przyjął hasła SSH” | złe hasło lub użytkownik, albo serwer nie pozwala logować się hasłem (`PasswordAuthentication no`) — wtedy tylko klucz |
+| `Host key verification failed` | nowy serwer — połącz się raz ręcznie (`ssh <host>`) i potwierdź `yes` albo dodaj w „Opcje ssh” `-o StrictHostKeyChecking=accept-new` (zaufanie przy pierwszym połączeniu); „REMOTE HOST IDENTIFICATION HAS CHANGED”: klucz serwera się zmienił — jeśli to spodziewane, `ssh-keygen -R <host>` |
 | „sudo wymaga hasła” | ustaw `sudo_password: keyring:…` i `gsmm secret set …`, albo sudo bez hasła |
 | „kilka data_dir” przy teście | wskaż właściwy w `config_dir` |
 | „nie istnieją lub brak dostępu” (Katalogi danych) | literówka w `data_roots` lub brak sudo |
@@ -718,6 +757,7 @@ W katalogu roboczym: `settings.json` (motyw kolorów, ostatnio otwarty projekt, 
 | TUI: komunikat zniknął, zanim go przeczytałeś | Ctrl+L — wszystkie komunikaty tej sesji |
 | TUI: „Projekt otwarty w innym oknie” | ktoś (lub Twoja inna sesja) ma projekt otwarty — uzgodnijcie, kto uruchamia operacje; znacznik po zerwanym połączeniu wygasa sam po 2 minutach |
 | TUI w terminalu VS Code: F1 / F5 / F9 / F10 / Ctrl+P nie działają | VS Code przechwytuje te klawisze — użyj Alt+cyfra (Alt+5 = F5, Alt+0 = F10), ? (pomoc), Alt+litera (menu); albo ustaw w VS Code `terminal.integrated.sendKeybindingsToShell: true`, albo uruchom w Windows Terminal |
+| „Katalog projektu jest niedostępny” | katalog otwartego projektu usunięto, przeniesiono (np. do kosza) albo odłączono dysk/udział sieciowy — Esc, wróć do listy projektów; projekt z kosza (`<katalog roboczy>/trash`) przywrócisz, przenosząc katalog z powrotem do `projects/` |
 | TUI: ucięte napisy, ściśnięte okna | terminal mniejszy niż 80×24 — powiększ okno lub zmniejsz czcionkę |
 | TUI: brak kolorów / słabo czytelne kolory | Ctrl+P → „Motyw kolorów” (np. jasny dla jasnego tła terminala) — wybór jest zapamiętywany |
 | polskie znaki w atrybutach po imporcie | ustaw `charset` store'a w starym GeoServerze lub dodaj `.cpg`, przebuduj plan, `--force` |
@@ -742,7 +782,8 @@ Nieznane pola są błędem (literówka nie zostanie po cichu zignorowana). Sekre
 | `access` | `ssh` | `ssh` albo `local` (narzędzie uruchomione na tym serwerze) |
 | `host`, `port`, `user` | —, `22`, — | adres SSH (może być aliasem z `~/.ssh/config`) |
 | `ssh_options` | `[]` | dodatkowe opcje ssh, np. `["-i", "~/.ssh/klucz", "-o", "ProxyJump=bastion"]` |
-| `credentials` | — | referencja sekretu (zarezerwowane — logowanie odbywa się kluczem SSH z agenta) |
+| `ssh_password` | — | **niezalecane** — referencja hasła SSH (logowanie hasłem zamiast klucza) |
+| `credentials` | — | referencja sekretu (zarezerwowane) |
 | `privilege` | `none` | `none`, `sudo`, `docker-exec` |
 | `sudo_password` | — | referencja hasła sudo (gdy `sudo -n` nie wystarcza) |
 | `docker.container` | — | nazwa kontenera GeoServera |
@@ -791,6 +832,7 @@ Nieznane pola są błędem (literówka nie zostanie po cichu zignorowana). Sekre
 | `vector_import.launder` | `false` | `false` = nazwy kolumn bez zmian |
 | `vector_import.promote_to_multi` / `keep_staging` | `true` / `false` | typy Multi*, zachowanie plików tymczasowych |
 | `server.access` / `host` / `port` / `user` / `ssh_options` | `ssh` / — / `22` / — / `[]` | serwer docelowy (transfer, COG, archiwum) |
+| `server.ssh_password` | — | **niezalecane** — hasło SSH zamiast klucza (jak w źródle) |
 | `server.privilege` / `sudo_password` | `none` / — | zapis wyłącznie przez `sudo -n` |
 | `server.gdal` / `gdal_image` | `auto` / obraz GDAL | GDAL na celu (host lub kontener) |
 | `server.staging_dir` | — | domyślnie `<storage.rasters>/.gsmm-staging` |
@@ -843,6 +885,7 @@ Opcja globalna: `--home KATALOG` (lub `GSMM_HOME`). Pomoc: `gsmm --help`, `gsmm 
 |---|---|---|
 | `gsmm` | | TUI — lista projektów |
 | `gsmm doctor` | `--no-tui` | diagnostyka środowiska: instalacja, katalog roboczy, ssh, GDAL / Docker, magazyn haseł, terminal, próbny start TUI; kod `1` przy błędach |
+| `gsmm guide [TEMAT]` | | poradniki „jak to zrobić” (klucz SSH, sudo, Docker, PostGIS, HTTPS, hasła, aliasy, przełączenie…); bez tematu — lista; temat: identyfikator albo fragment tytułu, np. `gsmm guide klucz-ssh` |
 | `gsmm update` | `--check`, `-y/--yes`, `--auto on\|off` | nowa wersja programu: sprawdzenie (`--check`: kod `10` — jest nowsza), pobranie z kontrolą SHA-256 i instalacja; `--auto` — sprawdzanie przy starcie interfejsu |
 | `gsmm new NAZWA` | `--slug`, `--description` | nowy projekt z szablonem `project.yaml` |
 | `gsmm list` | | projekty |
@@ -946,7 +989,7 @@ litery, Ins, Del i Spacja działają tylko w swoim etapie (nie w polu wyszukiwan
 | Gdzie | Klawisze |
 |---|---|
 | menu (F9, Alt+litera, Ctrl+G) | **podkreślona litera** uruchamia pozycję od razu (np. Alt+P, N — notatki projektu); w liście etapów (Ctrl+G) — cyfra etapu (0 = etap 10, dalsze — litera); strzałki i Enter; ←/→ i Alt+litera — inne menu; Esc zamyka |
-| formularze | **F2** lub **Ctrl+S** — zapisz, Esc — anuluj (przy niezapisanych zmianach — pytanie), **Enter** — następne pole; fokus startuje na pierwszym polu |
+| formularze | **F1** — pełny opis pola z fokusem razem z poradnikiem (krótki opis jest stale pod polami; poza polem — opisy wszystkich pól); **F2** lub **Ctrl+S** — zapisz, Esc — anuluj (przy niezapisanych zmianach — pytanie), **Enter** — następne pole; fokus startuje na pierwszym polu |
 | formularz celu migracji | **Ctrl+PgUp / Ctrl+PgDn** — poprzednia / następna sekcja, **Alt+1 … Alt+6** — wskazana sekcja |
 | formularz źródła | **F5** lub **Ctrl+T** — testuj połączenie na niezapisanych danych |
 | okno decyzji | **1 … 9** — wybór opcji (przejście do uzasadnienia), Enter w uzasadnieniu lub **Ctrl+S** — zapis |

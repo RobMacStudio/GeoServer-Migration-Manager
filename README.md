@@ -10,6 +10,7 @@ Działa na komputerze operatora (Windows 10/11 lub Linux) jako pełnoekranowa ap
 
 **[⬇ Pobierz najnowszą wersję](https://github.com/RobMacStudio/GeoServer-Migration-Manager/releases/latest)**
 · **[📖 Instrukcja użytkownika](docs/INSTRUKCJA.md)**
+· [Opisy pól i poradniki](docs/POMOC.md)
 · [Przykładowa konfiguracja](docs/przyklad-project.yaml)
 · [Zgłoś problem](https://github.com/RobMacStudio/GeoServer-Migration-Manager/issues)
 
@@ -141,7 +142,7 @@ gsmm cutover <p>                              # checklista i raport końcowy
 
 | Obszar | Co robi |
 |---|---|
-| Źródła | SSH z kluczem, `~/.ssh/config`, `ProxyJump`; `sudo` bez hasła lub z hasłem z magazynu haseł; GeoServer w Dockerze (wolumeny, mapowanie ścieżek kontener ↔ host); zgodność z BusyBox |
+| Źródła | SSH z kluczem (awaryjnie hasłem — niezalecane), `~/.ssh/config`, `ProxyJump`; `sudo` bez hasła lub z hasłem z magazynu haseł; GeoServer w Dockerze (wolumeny, mapowanie ścieżek kontener ↔ host); zgodność z BusyBox |
 | Konflikty | 15 typów kolizji, porównanie danych warstw o tej samej nazwie (duplikat czy różne dane), różnice konfiguracji, propozycje, decyzje z autorem i datą |
 | Wektory | `ogr2ogr` lokalnie albo w kontenerze GDAL; nazwy kolumn bez zmian, kodowanie znaków ze starej konfiguracji |
 | Rastry | COG na celu albo lokalnie, SHA-256 i zapis atomowy, mozaiki, praca równoległa, kompresje DEFLATE / ZSTD / LZW / JPEG / WEBP |
@@ -188,7 +189,7 @@ gsmm cutover <p>                              # checklista i raport końcowy
 min. 80×24, klient OpenSSH, GDAL ≥ 3.7 ze sterownikiem PostgreSQL **lub** Docker (do konwersji
 i importu). `gsmm doctor` sprawdza to wszystko.
 
-**Stare serwery:** dostęp SSH kluczem, `sudo` tam, gdzie pliki GeoServera nie są czytelne dla zwykłego
+**Stare serwery:** dostęp SSH kluczem (awaryjnie hasłem — niezalecane), `sudo` tam, gdzie pliki GeoServera nie są czytelne dla zwykłego
 użytkownika; narzędzia `find`, `tar`, `du`, `sha256sum` (wystarczy BusyBox).
 
 **Serwer docelowy:** GeoServer z dostępem REST (konto administratora), PostGIS, katalog na rastry.
@@ -229,6 +230,11 @@ nowsza wersja; wyłączenie: `gsmm update --auto off` albo zmienna `GSMM_NO_UPDA
 14. [Klawisze TUI](docs/INSTRUKCJA.md#14-klawisze-tui)
 
 Instrukcja jest też w programie: menu **Pomoc → Instrukcja obsługi**.
+
+**[Opisy pól, kolumn i poradniki](docs/POMOC.md)** — co oznacza każde pole formularza i każda kolumna tabel,
+oraz poradniki „jak to zrobić”: klucz SSH, sudo, GeoServer w Dockerze, PostGIS, katalog rastrów, HTTPS,
+hasła, konflikty, kompresja, aliasy, proxy nginx, przełączenie DNS. W programie: **F1** w formularzu i w
+etapie oraz menu **Pomoc → Poradniki**; w terminalu: `gsmm guide`.
 [Przykładowa konfiguracja kilku serwerów](docs/przyklad-project.yaml).
 
 ## Licencja
