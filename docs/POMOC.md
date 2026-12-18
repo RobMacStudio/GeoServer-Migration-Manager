@@ -258,19 +258,29 @@ w „Katalogi danych” wpisz ścieżki **na hoście** (np. `/data1/geodata`), n
 
 #### data_dir
 
-Zwykle program znajduje go sam (pole „Katalog data_dir”: auto). Ręcznie:
+Zwykle program znajduje go sam (pole „Katalog data_dir”: auto): wolumen Dockera, `GEOSERVER_DATA_DIR`
+procesu Javy, `web.xml` aplikacji i konteksty Tomcata, a na końcu wyszukanie `global.xml` na dyskach. Gdy
+katalogów jest kilka (częste: stare kopie konfiguracji), test źródła (F5 w formularzu) pokazuje listę:
 
-    ssh SERWER "ps -ef | grep -o 'GEOSERVER_DATA_DIR=[^ ]*'"
-    ssh SERWER "sudo find / -name global.xml -path '*geoserver*' 2>/dev/null"
+- **prawdopodobieństwo** — wysokie: wskazany przez działający GeoServer; niskie: znaleziony tylko na dysku;
+- **zmiana konfiguracji** i **log** — stara kopia ma daty sprzed lat;
+- **rozmiar** (bez kafli gwc) i liczba workspace.
+
+Enter wybiera katalog. Ręcznie:
+
+    ssh SERWER "ps -ef | grep -o '[G]EOSERVER_DATA_DIR=[^ ]*'"
+    ssh SERWER "sudo grep -A1 GEOSERVER_DATA_DIR /var/lib/tomcat*/webapps/*/WEB-INF/web.xml"
+    ssh SERWER "sudo find / -xdev -name global.xml 2>/dev/null"
 
 Typowe miejsca: `/opt/geoserver/data_dir`, `/var/lib/tomcat*/webapps/geoserver/data`,
 `/usr/share/geoserver/data_dir`. W panelu GeoServera: „Stan serwera” → „Katalog danych”.
 
 #### Katalogi danych
 
-Panel GeoServera → Magazyny danych → store → „Lokalizacja” pokazuje ścieżki plików (np. `file:/data/gis/drogi.shp`).
-Wpisz w źródle katalogi nadrzędne, np. `/data/gis`. Po inwentaryzacji ustalenie „odwołania poza skanem”
-podpowiada brakujące katalogi.
+Warstwy często korzystają z plików poza data_dir — np. na osobnym dysku `/data`. Test źródła (F5) czyta
+ścieżki ze store'ów i proponuje takie katalogi (z liczbą odwołań; „brak na serwerze” — warstwy wskazują
+nieistniejące pliki). Zaznaczone trafiają do pola „Katalogi danych”. Ręcznie: panel GeoServera → Magazyny
+danych → store → „Lokalizacja” (np. `file:/data/gis/drogi.shp`) — wpisz katalog nadrzędny, np. `/data/gis`.
 
 #### Za dużo / za mało
 
@@ -1016,7 +1026,7 @@ Domyślnie: brak — bez Dockera. Poradnik: [GeoServer w Dockerze](#geoserver-w-
 
 Wersja starego GeoServera, jaką znasz z dokumentacji — do porównania z wersją wykrytą przez program.
 
-Zwykle zostaw puste: test źródła wykrywa wersję z obrazu Dockera albo pliku `gs-main-*.jar`. Wpisz, gdy wykrycie się nie udaje — wersja wpływa na odczyt formatów konfiguracji (obsługiwane 2.5–2.26). Różnica między wpisaną a wykrytą daje ostrzeżenie w teście.
+Zwykle zostaw puste: test źródła wykrywa wersję z obrazu Dockera albo pliku `gs-main-*.jar` działającej aplikacji (Tomcat, Jetty), a gdy to się nie uda — z dysku. Wpisz, gdy wykrycie się nie udaje — wersja wpływa na odczyt formatów konfiguracji (obsługiwane 2.5–2.26). Różnica między wpisaną a wykrytą daje ostrzeżenie w teście.
 
 Domyślnie: puste — wykrywana.
 
@@ -1024,7 +1034,7 @@ Domyślnie: puste — wykrywana.
 
 Katalog konfiguracji GeoServera (data_dir) na starym serwerze: tam są workspace, store, warstwy, style.
 
-`auto` (puste) — program szuka sam: zmienna `GEOSERVER_DATA_DIR` procesu Javy, wolumen Dockera, wyszukanie pliku `global.xml`. Wpisz ścieżkę, gdy test pokazuje „kilka data_dir” albo nic nie znajduje, np. `/opt/geoserver/data_dir` lub `/var/lib/tomcat9/webapps/geoserver/data`.
+`auto` (puste) — program szuka sam: wolumen Dockera, `GEOSERVER_DATA_DIR` procesu Javy (argumenty i środowisko), `web.xml` i konteksty Tomcata, wyszukanie `global.xml` na dyskach (też `/data`). Gdy znajdzie kilka katalogów (np. stare kopie), test (F5) pokazuje je z prawdopodobieństwem, datą zmiany konfiguracji i rozmiarem — wybrany trafia do tego pola. Ręcznie wpisz ścieżkę, gdy nic nie znajduje, np. `/opt/geoserver/data_dir` lub `/var/lib/tomcat9/webapps/geoserver/data`. Gdy wpisana ścieżka nie zawiera konfiguracji GeoServera, test i tak szuka i daje wybór spośród znalezionych.
 
 Przy dostępie `local` bez Dockera ścieżka jest wymagana.
 
@@ -1036,7 +1046,7 @@ Katalogi z danymi (Shapefile, GeoTIFF…) przeszukiwane w skanie plików — jed
 
 Podaj katalogi, w których leżą pliki używane przez warstwy, np. `/data/gis` i `/srv/ortofoto`. Dane wewnątrz data_dir skanowane są zawsze. Puste — tylko data_dir.
 
-Za mało katalogów: inwentaryzacja pokaże „odwołania poza skanem” (plik użyty przez warstwę leży poza skanowanymi katalogami) — dopisz wtedy brakujący katalog. Za szeroko (np. `/`): skan trwa dłużej i liczy pliki niezwiązane z GeoServerem jako sieroty.
+Test źródła (F5) czyta ścieżki plików ze store'ów i proponuje katalogi z plikami warstw poza data_dir (np. `/data/FlyingInspector`) — zaznaczone trafiają do tego pola. Później to samo pokaże inwentaryzacja jako „odwołania poza skanem”. Za szeroko (np. `/`): skan trwa dłużej i liczy pliki niezwiązane z GeoServerem jako sieroty.
 
 Domyślnie: puste — tylko data_dir. Poradnik: [Jak znaleźć data_dir i katalogi danych](#jak-znaleźć-data_dir-i-katalogi-danych).
 
