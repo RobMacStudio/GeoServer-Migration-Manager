@@ -284,7 +284,8 @@ danych → store → „Lokalizacja” (np. `file:/data/gis/drogi.shp`) — wpis
 
 #### Za dużo / za mało
 
-- za mało: pliki używane przez warstwy poza skanem → sieroty i rozmiary niepełne;
+- za mało: pliki używane przez warstwy poza skanem — program ich nie zmierzy i nie przeniesie do celu
+  (inwentaryzacja ostrzega „odwołania poza skanem”);
 - za dużo (np. `/`): skan trwa długo, a pliki niezwiązane z GeoServerem trafiają na listę sierot — pomiń je
   polem „Pomijane katalogi”.
 
@@ -1605,7 +1606,7 @@ Ile plików i jakich danych jest na starych serwerach. Skan tylko czyta — nic 
 - **Wektory** — rozmiar danych wektorowych razem z plikami towarzyszącymi Shapefile (dbf, shx, prj, cpg, qix…)
 - **Archiwa** — rozmiar archiwów (zip, gz, 7z, rar, tar…) — zwykle kopie, nieużywane przez GeoServer
 - **Śmieci** — rozmiar kopii zapasowych i plików tymczasowych (bak, tmp, old, swp, Thumbs.db…)
-- **Uwagi** — niedostępne ścieżki (brak uprawnień — zwykle potrzebne sudo), nazwy spoza UTF-8, niekompletne Shapefile (brak .shx lub .dbf)
+- **Uwagi** — niedostępne ścieżki (brak uprawnień — zwykle potrzebne sudo), nazwy spoza UTF-8, niekompletne Shapefile (brak .shx lub .dbf); wszystkie pliki z problemami — klawisz p
 - **Skan** — data zakończenia ostatniego skanu; „brak skanu” — uruchom F5
 
 #### Rozszerzenia (zaznaczone źródło)
